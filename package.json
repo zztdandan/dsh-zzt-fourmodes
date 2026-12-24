@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Four scoped DSH presets with A2UI, cross-preset delegation and task-based subagent model guidance.",
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": ">=0.2.3-alpha.3 <0.4.0-0"
   },
   "exports": {
     ".": "./index.js",
