@@ -1,0 +1,118 @@
+{
+  "modes": [
+    {
+      "id": "standard",
+      "name": "普通模式",
+      "excludedSkills": [
+        "academic-paper",
+        "data-dashboard",
+        "dontology",
+        "dontology-consume",
+        "dontology-init",
+        "dontology-prototype",
+        "dontology-refine",
+        "dontology-skeleton",
+        "dontology-survey",
+        "drawio-skill",
+        "dsh-doc",
+        "dws",
+        "excel",
+        "financial-model",
+        "h5-arch-diagram",
+        "img-gen",
+        "jev-decision",
+        "k8s-static-publish",
+        "lucian-uxui",
+        "mineru-parse",
+        "morph-ppt",
+        "officecli",
+        "official-plugins",
+        "personalized-pages",
+        "pitch-deck",
+        "pptx",
+        "session-retrospective",
+        "skill-creator",
+        "skillhub-cli-usage",
+        "torchv-openapi",
+        "word",
+        "word-form"
+      ]
+    },
+    {
+      "id": "office",
+      "name": "办公模式",
+      "excludedSkills": [
+        "dontology",
+        "dontology-consume",
+        "dontology-init",
+        "dontology-prototype",
+        "dontology-refine",
+        "dontology-skeleton",
+        "dontology-survey",
+        "dsh-doc",
+        "official-plugins",
+        "personalized-pages",
+        "session-retrospective",
+        "skillhub-cli-usage"
+      ]
+    },
+    {
+      "id": "ontology",
+      "name": "本体模式",
+      "excludedSkills": [
+        "drawio-skill",
+        "dsh-doc",
+        "h5-arch-diagram",
+        "k8s-static-publish",
+        "mineru-parse",
+        "officecli",
+        "official-plugins",
+        "personalized-pages",
+        "session-retrospective",
+        "skill-creator",
+        "skillhub-cli-usage",
+        "torchv-openapi"
+      ]
+    },
+    {
+      "id": "platform",
+      "name": "平台模式",
+      "excludedSkills": [
+        "academic-paper",
+        "data-dashboard",
+        "dontology",
+        "dontology-consume",
+        "dontology-init",
+        "dontology-prototype",
+        "dontology-refine",
+        "dontology-skeleton",
+        "dontology-survey",
+        "drawio-skill",
+        "dws",
+        "excel",
+        "financial-model",
+        "h5-arch-diagram",
+        "img-gen",
+        "jev-decision",
+        "lucian-uxui",
+        "mineru-parse",
+        "morph-ppt",
+        "officecli",
+        "pitch-deck",
+        "pptx",
+        "skill-creator",
+        "torchv-openapi",
+        "word",
+        "word-form"
+      ]
+    }
+  ],
+  "missingSources": [
+    "drawio-skill",
+    "h5-arch-diagram",
+    "mineru-parse",
+    "officecli",
+    "skill-creator",
+    "torchv-openapi"
+  ]
+}

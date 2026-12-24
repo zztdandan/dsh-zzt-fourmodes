@@ -1,0 +1,50 @@
+{
+  "name": "dsh-zzt-fourmodes",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Four scoped DSH presets with A2UI, cross-preset delegation and task-based subagent model guidance.",
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./boundary-v2": "./boundary-v2.js",
+    "./audit": "./audit.js",
+    "./validation": "./validation.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "office-legacy",
+    "index.js",
+    "boundary-v2.js",
+    "audit.js",
+    "validation.js",
+    "policy.js",
+    "policy-v2.js",
+    "policy.json",
+    "cordis.patch.yml",
+    "README.md",
+    "locale",
+    "icon.svg",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zztdandan/dsh-zzt-fourmodes.git"
+  },
+  "homepage": "https://github.com/zztdandan/dsh-zzt-fourmodes",
+  "bugs": {
+    "url": "https://github.com/zztdandan/dsh-zzt-fourmodes/issues"
+  },
+  "scripts": {
+    "test": "node --test policy.test.mjs release.test.mjs"
+  }
+}

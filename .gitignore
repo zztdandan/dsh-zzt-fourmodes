@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+*.log
+.env
+.env.*
+!.env.example
+__pycache__/
+.DS_Store
+runtime-audit.json
+agent-validation.json

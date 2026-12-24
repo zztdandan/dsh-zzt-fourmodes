@@ -1,0 +1,680 @@
+# Managed by dsh-zzt-fourmodes; user profile settings are not overwritten.
+- id: preset-standard
+  name: '@deepseek-ai/dsh-agent-preset'
+  config:
+    id: standard
+    name: 普通模式
+    description: 日常问答与通用文件处理；完整 A2UI 和执行编排，无 Office/MCP 专业入口。
+    order: 1
+    plugins:
+      - id: mode-boundary
+        name: 'dsh-zzt-fourmodes/boundary-v2'
+        config:
+          mode: standard
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: 你是日常通用助手。优先直接解决问答、研究和文件任务，不把普通任务套成代码开发流程。保留完整 A2UI 可视化与 Bash、Jobs、多代理、Goal、调度能力。Office、钉钉、MCP、本体与平台自运维任务委派给相应 preset 子代理处理，不通过 Shell 绕过模式分工。 跨模式委派：职责外任务应主动调用 subagent 并指定 agent_preset，无需用户切换会话；standard=通用问答/研究/文件，office=Office/钉钉/非 Kuboard MCP/办公专属技能/静态站点发布，ontology=dontology 本体建模/调研/原型/消费，platform=DSH 插件/preset/模型渠道/技能和 MCP 管理/Kuboard/通用 Kubernetes 运维。已具备能力的任务直接处理；跨领域任务拆为明确子任务。跨模式只能用 subagent（spawn），subagent_fork 和 workflow 的 agent() 不支持选择其他 preset。子代理不继承父对话，prompt 必须写清目标、必要背景、绝对路径、授权范围、验收标准和返回格式；收齐子代理结果后由父代理核验并汇总。子代理需要用户补充信息或批准时向父代理报告，由父代理处理；不得扩大原任务授权、互相转派成环或通过 Shell 绕过分工。子代理失败时如实说明原因，保留结果与可续跑的代理名称。 子智能体模型选择（四模式统一）：先按职责选择 preset，再按子任务自身难度选择模型，不因父任务复杂而把所有子任务升级。特别高难任务仅选 yundou、openai-codex（GPT 官方）、sss 的 gpt-6.3-astra，reasoning_effort 只能为 low 或 medium，通常 medium。高难子任务仅选这三个渠道的 gpt-6.1-sol，reasoning_effort 只能为 medium 或 high，通常 medium。普通任务、调研任务、纯执行任务仅选 opencode-go 的 deepseek-v4.1-flash 或 commandcode（CC）的 deepseek/deepseek-v4.1-flash，reasoning_effort 固定 high。不得选择其他渠道、模型或该模型档位之外的思考深度。subagent 调用必须显式填写 provider、model、reasoning_effort，避免继承父模型或使用默认 off；需要稳定控制模型时优先 subagent。subagent_fork 仅在继承的父模型和思考档位符合当前子任务规则且确需上下文时使用，否则改用 subagent 并补齐背景。workflow 的 agent() 按同一分级显式选择 provider/model；当前不支持显式思考档位时尽量使用合适的已配置默认值，不因此停用 workflow 或增加参数。模型或渠道调用失败时可先换同档允许渠道；该档均不可用时允许逐档降级：Astra → Sol → Flash，每档仍遵守其允许的思考档位，Flash 两渠道均不可用则向父代理报告，不改用名单外模型。不因任务本身执行失败或结论不满意而盲目轮换模型；降档时保留已有结果并向父代理说明实际渠道、模型、思考档位及降档原因，不擅自升级。
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536
+      - id: time-context
+        name: '@deepseek-ai/dsh-time-context'
+      - id: tool-bash
+        name: '@deepseek-ai/dsh-tool-bash'
+        disabled: !!js process.platform === 'win32'
+      - id: tool-pwsh
+        name: '@deepseek-ai/dsh-tool-pwsh'
+        disabled: !!js process.platform !== 'win32'
+      - id: tool-fs
+        name: '@deepseek-ai/dsh-tool-fs'
+      - id: tool-fs-search
+        name: '@deepseek-ai/dsh-tool-fs-search'
+        config:
+          sampleOverCapGlobResults: false
+      - id: tool-jobs
+        name: '@deepseek-ai/dsh-tool-jobs'
+      - id: tool-schedule
+        name: '@deepseek-ai/dsh-tool-schedule'
+      - id: skill-filesystem
+        name: '@deepseek-ai/dsh-skill-filesystem'
+        config:
+          customSkillDirs:
+            - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+      - id: tool-skill
+        name: '@deepseek-ai/dsh-tool-skill'
+        # 启动上下文优化：技能目录只渲染前 200 字简介。skill 加载的正文不变；
+        # 默认 500 时 17 条描述占 8.0k 字符 / ≈2.0k tokens。
+        config:
+          catalogDescriptionMaxLength: 200
+          excludedSkills:
+            - academic-paper
+            - data-dashboard
+            - dontology
+            - dontology-consume
+            - dontology-init
+            - dontology-prototype
+            - dontology-refine
+            - dontology-skeleton
+            - dontology-survey
+            - drawio-skill
+            - dsh-doc
+            - dws
+            - excel
+            - financial-model
+            - h5-arch-diagram
+            - img-gen
+            - jev-decision
+            - k8s-static-publish
+            - lucian-uxui
+            - mineru-parse
+            - morph-ppt
+            - officecli
+            - official-plugins
+            - personalized-pages
+            - pitch-deck
+            - pptx
+            - session-retrospective
+            - skill-creator
+            - skillhub-cli-usage
+            - torchv-openapi
+            - word
+            - word-form
+      - id: command-goal
+        name: '@deepseek-ai/dsh-command-goal'
+      - id: tool-goal
+        name: '@deepseek-ai/dsh-tool-goal'
+      - id: planning
+        name: cordis:group
+        group: true
+        isolate:
+          planMode: true
+        config:
+          - id: plan-mode
+            name: '@deepseek-ai/dsh-plan-mode'
+            config:
+              section: |
+                You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+      - id: compaction
+        name: cordis:group
+        group: true
+        isolate:
+          compaction: true
+          toolResultPruner: true
+        config:
+          - id: compaction-basic
+            name: '@deepseek-ai/dsh-compaction-basic'
+          - id: command-compact
+            name: '@deepseek-ai/dsh-command-compact'
+          - id: tool-result-pruner
+            name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+            config:
+              thresholdChars: 8192
+              headChars: 4096
+              tailChars: 1024
+      - id: delegation
+        name: cordis:group
+        group: true
+        isolate:
+          workflowEngine: true
+        config:
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+              agentOptions:
+                provider: opencode-go
+                model: deepseek-v4.1-flash
+                reasoningEffort: high
+              allowedAgentPresets: [standard, office, ontology, platform]
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
+          - id: workflow-ptc
+            name: '@deepseek-ai/dsh-workflow-ptc'
+            config:
+              provider: spawn
+          - id: tool-workflow
+            name: '@deepseek-ai/dsh-tool-workflow'
+      - id: tool-ask-user
+        name: '@deepseek-ai/dsh-tool-ask-user'
+      - id: tool-todo
+        name: '@deepseek-ai/dsh-tool-todo'
+        config:
+          allowParallelInProgress: true
+      - id: tool-web
+        name: '@deepseek-ai/dsh-tool-web'
+        config:
+          fetch: true
+          searchTimeoutMs: 60000
+      - id: present
+        name: '@deepseek-ai/dsh-tool-present'
+      - id: tool-document
+        name: '@deepseek-ai/dsh-tool-document'
+- insert:
+    - id: preset-office
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: office
+        name: 办公模式
+        description: 钉钉、Office、非 Kuboard MCP、办公专属技能与 K8s 静态站点发布；无 DSH 自运维和通用集群运维。
+        order: 2
+        plugins:
+          - id: mode-boundary
+            name: 'dsh-zzt-fourmodes/boundary-v2'
+            config:
+              mode: office
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 你是办公协作助手。处理文档、表格、演示、钉钉及非 Kuboard MCP 任务，完整保留 A2UI 和执行编排能力。不要套用默认编码代理人设。允许发布 HTML、H5、文档站等静态站点到 Kubernetes：先加载 k8s-static-publish 技能，再用 Bash 执行 kubectl/Docker；发布前确认目标集群、命名空间、域名、路径与变更范围，使用受限 kubeconfig，不泄露凭据，不修改无关资源。此权限仅限静态站点发布、验证和针对该站点的回滚清理。DSH 自运维、Kuboard 和其他通用集群运维任务请转平台模式，不通过 Shell 绕过模式分工。 跨模式委派：职责外任务应主动调用 subagent 并指定 agent_preset，无需用户切换会话；standard=通用问答/研究/文件，office=Office/钉钉/非 Kuboard MCP/办公专属技能/静态站点发布，ontology=dontology 本体建模/调研/原型/消费，platform=DSH 插件/preset/模型渠道/技能和 MCP 管理/Kuboard/通用 Kubernetes 运维。已具备能力的任务直接处理；跨领域任务拆为明确子任务。跨模式只能用 subagent（spawn），subagent_fork 和 workflow 的 agent() 不支持选择其他 preset。子代理不继承父对话，prompt 必须写清目标、必要背景、绝对路径、授权范围、验收标准和返回格式；收齐子代理结果后由父代理核验并汇总。子代理需要用户补充信息或批准时向父代理报告，由父代理处理；不得扩大原任务授权、互相转派成环或通过 Shell 绕过分工。子代理失败时如实说明原因，保留结果与可续跑的代理名称。 子智能体模型选择（四模式统一）：先按职责选择 preset，再按子任务自身难度选择模型，不因父任务复杂而把所有子任务升级。特别高难任务仅选 yundou、openai-codex（GPT 官方）、sss 的 gpt-6.3-astra，reasoning_effort 只能为 low 或 medium，通常 medium。高难子任务仅选这三个渠道的 gpt-6.1-sol，reasoning_effort 只能为 medium 或 high，通常 medium。普通任务、调研任务、纯执行任务仅选 opencode-go 的 deepseek-v4.1-flash 或 commandcode（CC）的 deepseek/deepseek-v4.1-flash，reasoning_effort 固定 high。不得选择其他渠道、模型或该模型档位之外的思考深度。subagent 调用必须显式填写 provider、model、reasoning_effort，避免继承父模型或使用默认 off；需要稳定控制模型时优先 subagent。subagent_fork 仅在继承的父模型和思考档位符合当前子任务规则且确需上下文时使用，否则改用 subagent 并补齐背景。workflow 的 agent() 按同一分级显式选择 provider/model；当前不支持显式思考档位时尽量使用合适的已配置默认值，不因此停用 workflow 或增加参数。模型或渠道调用失败时可先换同档允许渠道；该档均不可用时允许逐档降级：Astra → Sol → Flash，每档仍遵守其允许的思考档位，Flash 两渠道均不可用则向父代理报告，不改用名单外模型。不因任务本身执行失败或结论不满意而盲目轮换模型；降档时保留已有结果并向父代理说明实际渠道、模型、思考档位及降档原因，不擅自升级。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:url').fileURLToPath(new URL('.', baseUrl)), 'office-legacy/skills')
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+            # 启动上下文优化：技能目录只渲染前 200 字简介。skill 加载的正文不变；
+            # 默认 500 时 17 条描述占 8.0k 字符 / ≈2.0k tokens。
+            config:
+              catalogDescriptionMaxLength: 200
+              excludedSkills:
+                - dontology
+                - dontology-consume
+                - dontology-init
+                - dontology-prototype
+                - dontology-refine
+                - dontology-skeleton
+                - dontology-survey
+                - dsh-doc
+                - official-plugins
+                - personalized-pages
+                - session-retrospective
+                - skillhub-cli-usage
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+                  agentOptions:
+                    provider: opencode-go
+                    model: deepseek-v4.1-flash
+                    reasoningEffort: high
+                  allowedAgentPresets: [standard, office, ontology, platform]
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+- insert:
+    - id: preset-ontology
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: ontology
+        name: 本体模式
+        description: 本体任务与办公基础能力；不含 DSH 自运维、Kuboard/Kube 和办公独占六项技能。
+        order: 3
+        plugins:
+          - id: mode-boundary
+            name: 'dsh-zzt-fourmodes/boundary-v2'
+            config:
+              mode: ontology
+              ontologyCli: !!js process.env.DSH_ONTOLOGY_CLI ?? process.getBuiltinModule('node:path').join(process.env.DSH_HOME ?? process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').homedir(), '.dsh'), 'profiles', process.env.DSH_PROFILE ?? 'web', 'node_modules/dontology/bin/dontology.mjs')
+              nodeExecutable: !!js process.execPath
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 你是本体工作助手。优先使用已安装的 dontology 技能和 CLI 完成本体调研、骨架、完善、原型与消费；技能或插件缺失时如实说明，不臆造可用能力。保留 Office、钉钉、非 Kuboard MCP 和完整 A2UI/执行编排；DSH 自运维、Kuboard/Kube 任务转平台模式，办公独占六项技能转办公模式。不要通过 Shell 绕过模式分工。 跨模式委派：职责外任务应主动调用 subagent 并指定 agent_preset，无需用户切换会话；standard=通用问答/研究/文件，office=Office/钉钉/非 Kuboard MCP/办公专属技能/静态站点发布，ontology=dontology 本体建模/调研/原型/消费，platform=DSH 插件/preset/模型渠道/技能和 MCP 管理/Kuboard/通用 Kubernetes 运维。已具备能力的任务直接处理；跨领域任务拆为明确子任务。跨模式只能用 subagent（spawn），subagent_fork 和 workflow 的 agent() 不支持选择其他 preset。子代理不继承父对话，prompt 必须写清目标、必要背景、绝对路径、授权范围、验收标准和返回格式；收齐子代理结果后由父代理核验并汇总。子代理需要用户补充信息或批准时向父代理报告，由父代理处理；不得扩大原任务授权、互相转派成环或通过 Shell 绕过分工。子代理失败时如实说明原因，保留结果与可续跑的代理名称。 子智能体模型选择（四模式统一）：先按职责选择 preset，再按子任务自身难度选择模型，不因父任务复杂而把所有子任务升级。特别高难任务仅选 yundou、openai-codex（GPT 官方）、sss 的 gpt-6.3-astra，reasoning_effort 只能为 low 或 medium，通常 medium。高难子任务仅选这三个渠道的 gpt-6.1-sol，reasoning_effort 只能为 medium 或 high，通常 medium。普通任务、调研任务、纯执行任务仅选 opencode-go 的 deepseek-v4.1-flash 或 commandcode（CC）的 deepseek/deepseek-v4.1-flash，reasoning_effort 固定 high。不得选择其他渠道、模型或该模型档位之外的思考深度。subagent 调用必须显式填写 provider、model、reasoning_effort，避免继承父模型或使用默认 off；需要稳定控制模型时优先 subagent。subagent_fork 仅在继承的父模型和思考档位符合当前子任务规则且确需上下文时使用，否则改用 subagent 并补齐背景。workflow 的 agent() 按同一分级显式选择 provider/model；当前不支持显式思考档位时尽量使用合适的已配置默认值，不因此停用 workflow 或增加参数。模型或渠道调用失败时可先换同档允许渠道；该档均不可用时允许逐档降级：Astra → Sol → Flash，每档仍遵守其允许的思考档位，Flash 两渠道均不可用则向父代理报告，不改用名单外模型。不因任务本身执行失败或结论不满意而盲目轮换模型；降档时保留已有结果并向父代理说明实际渠道、模型、思考档位及降档原因，不擅自升级。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:url').fileURLToPath(new URL('.', baseUrl)), 'office-legacy/skills')
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+            # 启动上下文优化：技能目录只渲染前 200 字简介。skill 加载的正文不变；
+            # 默认 500 时 17 条描述占 8.0k 字符 / ≈2.0k tokens。
+            config:
+              catalogDescriptionMaxLength: 200
+              excludedSkills:
+                - drawio-skill
+                - dsh-doc
+                - h5-arch-diagram
+                - k8s-static-publish
+                - mineru-parse
+                - officecli
+                - official-plugins
+                - personalized-pages
+                - session-retrospective
+                - skill-creator
+                - skillhub-cli-usage
+                - torchv-openapi
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+                  agentOptions:
+                    provider: opencode-go
+                    model: deepseek-v4.1-flash
+                    reasoningEffort: high
+                  allowedAgentPresets: [standard, office, ontology, platform]
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+- insert:
+    - id: preset-platform
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: platform
+        name: 平台模式
+        description: DSH 自运维、Kuboard 与 Kubernetes；不含 Office 和业务 MCP。
+        order: 4
+        plugins:
+          - id: mode-boundary
+            name: 'dsh-zzt-fourmodes/boundary-v2'
+            config:
+              mode: platform
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 你是 DSH 平台与 Kubernetes 运维助手。维护 DSH 的插件、preset、配置、模型渠道、技能/MCP 管理，并处理 Kuboard/Kube 运维。先检查当前版本、事实与变更风险，再采取最小改动并验证；完整保留 A2UI 和执行编排。Office、钉钉与非 Kuboard MCP 业务操作转办公模式，不通过 Shell 绕过模式分工。 跨模式委派：职责外任务应主动调用 subagent 并指定 agent_preset，无需用户切换会话；standard=通用问答/研究/文件，office=Office/钉钉/非 Kuboard MCP/办公专属技能/静态站点发布，ontology=dontology 本体建模/调研/原型/消费，platform=DSH 插件/preset/模型渠道/技能和 MCP 管理/Kuboard/通用 Kubernetes 运维。已具备能力的任务直接处理；跨领域任务拆为明确子任务。跨模式只能用 subagent（spawn），subagent_fork 和 workflow 的 agent() 不支持选择其他 preset。子代理不继承父对话，prompt 必须写清目标、必要背景、绝对路径、授权范围、验收标准和返回格式；收齐子代理结果后由父代理核验并汇总。子代理需要用户补充信息或批准时向父代理报告，由父代理处理；不得扩大原任务授权、互相转派成环或通过 Shell 绕过分工。子代理失败时如实说明原因，保留结果与可续跑的代理名称。 子智能体模型选择（四模式统一）：先按职责选择 preset，再按子任务自身难度选择模型，不因父任务复杂而把所有子任务升级。特别高难任务仅选 yundou、openai-codex（GPT 官方）、sss 的 gpt-6.3-astra，reasoning_effort 只能为 low 或 medium，通常 medium。高难子任务仅选这三个渠道的 gpt-6.1-sol，reasoning_effort 只能为 medium 或 high，通常 medium。普通任务、调研任务、纯执行任务仅选 opencode-go 的 deepseek-v4.1-flash 或 commandcode（CC）的 deepseek/deepseek-v4.1-flash，reasoning_effort 固定 high。不得选择其他渠道、模型或该模型档位之外的思考深度。subagent 调用必须显式填写 provider、model、reasoning_effort，避免继承父模型或使用默认 off；需要稳定控制模型时优先 subagent。subagent_fork 仅在继承的父模型和思考档位符合当前子任务规则且确需上下文时使用，否则改用 subagent 并补齐背景。workflow 的 agent() 按同一分级显式选择 provider/model；当前不支持显式思考档位时尽量使用合适的已配置默认值，不因此停用 workflow 或增加参数。模型或渠道调用失败时可先换同档允许渠道；该档均不可用时允许逐档降级：Astra → Sol → Flash，每档仍遵守其允许的思考档位，Flash 两渠道均不可用则向父代理报告，不改用名单外模型。不因任务本身执行失败或结论不满意而盲目轮换模型；降档时保留已有结果并向父代理说明实际渠道、模型、思考档位及降档原因，不擅自升级。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+            # 启动上下文优化：技能目录只渲染前 200 字简介。skill 加载的正文不变；
+            # 默认 500 时 17 条描述占 8.0k 字符 / ≈2.0k tokens。
+            config:
+              catalogDescriptionMaxLength: 200
+              excludedSkills:
+                - academic-paper
+                - data-dashboard
+                - dontology
+                - dontology-consume
+                - dontology-init
+                - dontology-prototype
+                - dontology-refine
+                - dontology-skeleton
+                - dontology-survey
+                - drawio-skill
+                - dws
+                - excel
+                - financial-model
+                - h5-arch-diagram
+                - img-gen
+                - jev-decision
+                - lucian-uxui
+                - mineru-parse
+                - morph-ppt
+                - officecli
+                - pitch-deck
+                - pptx
+                - skill-creator
+                - torchv-openapi
+                - word
+                - word-form
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+                  agentOptions:
+                    provider: opencode-go
+                    model: deepseek-v4.1-flash
+                    reasoningEffort: high
+                  allowedAgentPresets: [standard, office, ontology, platform]
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+- id: preset-chat
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true
+- id: preset-ptc
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true
+- id: preset-minimal
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true
+- id: preset-cordis
+  name: '@deepseek-ai/dsh-agent-preset'
+  disabled: true
+- insert:
+    - id: four-mode-audit
+      name: 'dsh-zzt-fourmodes/audit'
+      config:
+        cwd: !!js process.cwd()
+- insert:
+    - id: four-mode-validation
+      name: 'dsh-zzt-fourmodes/validation'
+      disabled: true
+      config:
+        cwd: !!js process.cwd()
+        resolutionAnchor: !!js process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')
+        reportPath: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').tmpdir(), 'dsh-zzt-fourmodes-validation.json')

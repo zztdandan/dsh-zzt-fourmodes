@@ -1,0 +1,2 @@
+# Keep redistributed Office resources byte-for-byte, including original line endings.
+office-legacy/** -text -whitespace
