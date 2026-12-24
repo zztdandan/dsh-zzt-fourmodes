@@ -10,7 +10,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE-APACHE-2.0).
 
 Source: @officecli/officecli 1.0.162, the `skills/` payload installed by
 `officecli skills install <name> codex` for:
-word, excel, pptx, word-form, morph-ppt, pitch-deck, academic-paper,
+word, excel, pptx, word-form, pitch-deck, academic-paper,
 data-dashboard, financial-model.
 
 Changes from the upstream skills:
