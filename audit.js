@@ -30,17 +30,17 @@ export async function audit(ctx, cwd) {
         { check: 'no-forbidden-tool', passed: !tools.some(name => deniedTool(mode, name)) },
         { check: 'office-tools-boundary', passed: ['office', 'ontology'].includes(mode) === tools.includes('officecli') && ['office', 'ontology'].includes(mode) === tools.includes('officecli-create') },
         { check: 'admin-tools-boundary', passed: (mode === 'platform') === tools.includes('plugin_manager') && (mode === 'platform') === tools.includes('cordis_inspect') },
-        { check: 'office-skills-boundary', passed: OFFICE_SKILLS.every(name => ['office', 'ontology'].includes(mode) === skills.includes(name)) },
+        { check: 'office-skills-boundary', passed: OFFICE_SKILLS.filter(name => raw.skills.some(skill => skill.name === name)).every(name => ['office', 'ontology'].includes(mode) === skills.includes(name)) },
         { check: 'admin-skills-boundary', passed: ADMIN_SKILLS.every(name => (mode === 'platform') === skills.includes(name)) },
         { check: 'kube-skills-boundary', passed: KUBE_SKILLS.every(name => ['office', 'platform'].includes(mode) === skills.includes(name)) },
-        { check: 'screenshot-only-office', passed: mode === 'office' || SCREENSHOT_SKILLS.every(name => !skills.includes(name)) },
+        { check: 'office-exclusive-local-skills-boundary', passed: SCREENSHOT_SKILLS.filter(name => raw.skills.some(skill => skill.name === name)).every(name => mode === 'office' ? skills.includes(name) : !skills.includes(name)) },
         { check: 'ontology-only-ontology', passed: mode === 'ontology' || ONTOLOGY_SKILLS.every(name => !skills.includes(name)) },
       ];
       modes.push({ id: mode, name: roster.find(p => p.id === mode)?.name, tools, skills, checks, presetChoices,
         skillCatalogBasis: 'Cold provider snapshot filtered using declared mode exclusions; actual Agent catalog is tested separately.',
         dynamicWebTools: 'Require actual Agent/model route; not asserted from a cold preset lease.',
         promptSections: prompt.sections.filter(s => s.text).map(s => ({ name: s.name, characters: s.text.length })),
-        missingScreenshotSkills: mode === 'office' ? SCREENSHOT_SKILLS.filter(name => !skills.includes(name)) : [],
+        missingScreenshotSkills: mode === 'office' ? SCREENSHOT_SKILLS.filter(name => !raw.skills.some(skill => skill.name === name)) : [],
         ontologyPackagePresent: mode === 'ontology' ? skills.includes('dontology') : undefined });
     } finally { await lease[Symbol.asyncDispose](); }
   }

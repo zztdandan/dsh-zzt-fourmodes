@@ -10,7 +10,7 @@
 github:zztdandan/dsh-zzt-fourmodes#main
 ```
 
-当前版本 `1.3.0`，面向 DSH `^0.3.0-rc.5`，已在 `0.3.0-rc.5` 验证。项目无安装脚本、无构建步骤。更新时重新安装仓库最新提交；已经运行的会话可能保留旧 preset 修订，请新建会话验证。
+当前版本 `1.3.1`，面向 DSH `^0.3.0-rc.5`，已在 `0.3.0-rc.5` 验证。项目无安装脚本、无构建步骤。更新时重新安装仓库最新提交；已经运行的会话可能保留旧 preset 修订，请新建会话验证。
 
 从旧 `@local/dsh-four-modes` 迁移时，先安装本包并验证，再停用旧 bundle，避免重复维护两套 preset 声明。本包保留 `standard`、`office`、`ontology`、`platform` 的 preset ID 和现有审计工具名称。
 
