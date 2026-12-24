@@ -19,6 +19,11 @@ test('office, screenshot, administration and Kube boundaries follow approval', (
     for (const tool of ['officecli', 'officecli-create']) assert.equal(!deniedTool(mode, tool), ['office', 'ontology'].includes(mode));
   }
 });
+test('six local Office-exclusive skills are allowed only in office mode', () => {
+  for (const mode of MODES) {
+    for (const skill of SCREENSHOT_SKILLS) assert.equal(!excludedSkills(mode).includes(skill), mode === 'office', `${mode}: ${skill}`);
+  }
+});
 test('all present and future MCP names obey server class', () => {
   for (const mode of MODES) {
     for (const name of ['mcp__kuboard__query', 'mcp__kuboard_east__load_tools', 'mcp__east-kuboard__x']) assert.equal(!deniedTool(mode, name), mode === 'platform');

@@ -1,6 +1,6 @@
 export const MODES = ['standard', 'office', 'ontology', 'platform'];
 export const A2UI_SKILLS = ['a2ui', 'a2ui-analytics', 'a2ui-devops', 'a2ui-forms'];
-export const OFFICE_SKILLS = ['word', 'excel', 'pptx', 'word-form', 'morph-ppt', 'pitch-deck', 'academic-paper', 'data-dashboard', 'financial-model'];
+export const OFFICE_SKILLS = ['word', 'excel', 'pptx', 'word-form', 'pitch-deck', 'academic-paper', 'data-dashboard', 'financial-model'];
 export const SCREENSHOT_SKILLS = ['drawio-skill', 'h5-arch-diagram', 'mineru-parse', 'officecli', 'skill-creator', 'torchv-openapi'];
 export const ADMIN_SKILLS = ['dsh-doc', 'official-plugins', 'personalized-pages', 'session-retrospective', 'skillhub-cli-usage'];
 export const KUBE_SKILLS = ['k8s-static-publish'];

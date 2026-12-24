@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { SCREENSHOT_SKILLS, excludedSkills } from './policy-v2.js';
 
 const patch = readFileSync(new URL('./cordis.patch.yml', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
@@ -25,6 +26,19 @@ test('all modes keep identical model tiers, fallback guidance and Flash defaults
 });
 
 test('redistributed Office resources retain their licenses', () => {
-  for (const file of ['office-legacy/LICENSE', 'office-legacy/LICENSE-APACHE-2.0', 'THIRD_PARTY_NOTICES.md']) assert.ok(readFileSync(new URL(file, import.meta.url), 'utf8').length > 100);
-  assert.ok(manifest.files.includes('office-legacy'));
+  for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) assert.ok(readFileSync(new URL(file, import.meta.url), 'utf8').length > 100);
+});
+
+test('morph-ppt is fully absent while local-only skills remain policy names, not bundled payloads', () => {
+  for (const file of ['package.json', 'cordis.patch.yml', 'README.md', 'THIRD_PARTY_NOTICES.md', 'policy.js', 'policy-v2.js', 'policy.json', 'policy.test.mjs']) {
+    const text = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+    assert.equal(text.toLowerCase().includes('morph-ppt'), false, file);
+  }
+  for (const file of manifest.files) assert.equal(file.includes('morph-ppt'), false, file);
+  assert.equal(existsSync(new URL('./office-legacy/skills/morph-ppt', import.meta.url)), false);
+  for (const skill of SCREENSHOT_SKILLS) {
+    assert.equal(existsSync(new URL(`./office-legacy/skills/${skill}`, import.meta.url)), false, skill);
+    assert.equal(excludedSkills('office').includes(skill), false, skill);
+    for (const mode of ['standard', 'ontology', 'platform']) assert.equal(excludedSkills(mode).includes(skill), true, `${mode}: ${skill}`);
+  }
 });

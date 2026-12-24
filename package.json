@@ -1,6 +1,6 @@
 {
   "name": "dsh-zzt-fourmodes",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "Four scoped DSH presets with A2UI, cross-preset delegation and task-based subagent model guidance.",
@@ -17,7 +17,6 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "office-legacy",
     "index.js",
     "boundary-v2.js",
     "audit.js",
@@ -30,6 +29,7 @@
     "locale",
     "icon.svg",
     "THIRD_PARTY_NOTICES.md",
+    "LICENSE",
     "LICENSE"
   ],
   "dsh": {

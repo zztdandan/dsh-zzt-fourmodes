@@ -24,7 +24,6 @@
         "k8s-static-publish",
         "lucian-uxui",
         "mineru-parse",
-        "morph-ppt",
         "officecli",
         "official-plugins",
         "personalized-pages",
@@ -96,7 +95,6 @@
         "jev-decision",
         "lucian-uxui",
         "mineru-parse",
-        "morph-ppt",
         "officecli",
         "pitch-deck",
         "pptx",
@@ -106,13 +104,5 @@
         "word-form"
       ]
     }
-  ],
-  "missingSources": [
-    "drawio-skill",
-    "h5-arch-diagram",
-    "mineru-parse",
-    "officecli",
-    "skill-creator",
-    "torchv-openapi"
   ]
 }
