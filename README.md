@@ -45,7 +45,7 @@ fork 仅在继承模型与思考档位符合任务规则时使用。workflow 显
 
 本包按名称组合 DSH 内置插件和现有工具；A2UI、Office CLI、dontology 等外部能力需事先安装。缺失技能仍如实显示为缺失。
 
-本包不提供 Office 技能文件。八项基础 Office 技能及六项本机办公独占技能都由本机技能目录提供；fourmodes 仅按名称设置模式白名单和黑名单，不复制或安装这些技能。
+六项本机办公独占技能不随包分发；fourmodes 只按名称设置模式白名单和黑名单。若技能在本机安装，则办公模式允许加载，普通、本体、平台模式屏蔽。八项通用 Office 技能由宿主提供；本包继续保留另外四项 Office 补充技能及其许可证。
 
 dontology CLI 默认从当前用户 DSH profile 的 `node_modules/dontology/bin/dontology.mjs` 定位，Node 使用宿主 `process.execPath`；自定义部署可通过 `DSH_ONTOLOGY_CLI` 指定 CLI 路径。没有 dontology 时不要使用本体技能执行任务。
 

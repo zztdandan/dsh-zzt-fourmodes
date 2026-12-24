@@ -30,7 +30,13 @@
     "icon.svg",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE",
-    "LICENSE"
+    "office-legacy/LICENSE",
+    "office-legacy/LICENSE-APACHE-2.0",
+    "office-legacy/NOTICE",
+    "office-legacy/skills/academic-paper",
+    "office-legacy/skills/financial-model",
+    "office-legacy/skills/pitch-deck",
+    "office-legacy/skills/word-form"
   ],
   "dsh": {
     "bundle": {
