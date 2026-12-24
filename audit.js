@@ -2,7 +2,7 @@ import { writeFile, rename } from 'node:fs/promises';
 import { MODES, A2UI_SKILLS, COMMON_TOOLS, OFFICE_SKILLS, SCREENSHOT_SKILLS, ADMIN_SKILLS, KUBE_SKILLS, ONTOLOGY_SKILLS, deniedTool, excludedSkills } from './policy-v2.js';
 
 export const name = 'four-mode-audit';
-export const inject = ['tools', 'skills', 'agentPresets', 'systemPrompt'];
+export const inject = ['tools', 'skills', 'agentPresets', 'systemPrompt', 'workingDirectory'];
 
 export async function audit(ctx, cwd) {
   const roster = await ctx.agentPresets.list();
@@ -49,7 +49,7 @@ export async function audit(ctx, cwd) {
 }
 
 export function apply(ctx, config) {
-  const run = () => audit(ctx, config.cwd);
+  const run = (_args, exec) => audit(ctx, exec?.agent ? ctx.workingDirectory.get(exec.agent.session) : config.cwd);
   ctx.tools.register({
     name: 'preset_audit',
     description: 'Read-only audit of the four installed presets: actual scoped tools, effective skill catalogs and boundary checks. No model calls or business writes.',

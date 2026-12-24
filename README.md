@@ -10,7 +10,7 @@
 github:zztdandan/dsh-zzt-fourmodes#main
 ```
 
-当前版本 `1.2.0`，面向 DSH `^0.3.0-rc.5`，已在 `0.3.0-rc.5` 验证。项目无安装脚本、无构建步骤。更新时重新安装仓库最新提交；已经运行的会话可能保留旧 preset 修订，请新建会话验证。
+当前版本 `1.2.1`，面向 DSH `^0.3.0-rc.5`，已在 `0.3.0-rc.5` 验证。项目无安装脚本、无构建步骤。更新时重新安装仓库最新提交；已经运行的会话可能保留旧 preset 修订，请新建会话验证。
 
 从旧 `@local/dsh-four-modes` 迁移时，先安装本包并验证，再停用旧 bundle，避免重复维护两套 preset 声明。本包保留 `standard`、`office`、`ontology`、`platform` 的 preset ID 和现有审计工具名称。
 
@@ -45,7 +45,7 @@ fork 仅在继承模型与思考档位符合任务规则时使用。workflow 显
 
 本包按名称组合 DSH 内置插件和现有工具；A2UI、Office CLI、dontology 等外部能力需事先安装。缺失技能仍如实显示为缺失。
 
-`office-legacy` 包含现有安装使用的六项 Office 补充技能及其资源，保留原 MIT / Apache-2.0 许可证，详见 `THIRD_PARTY_NOTICES.md`。不包含 dontology 私有源码或任何模型凭据。
+`office-legacy` 包含现有安装使用的五项 Office 补充技能及其资源，保留原 MIT / Apache-2.0 许可证，详见 `THIRD_PARTY_NOTICES.md`。历史副本中损坏的 27 个 PPTX 模板未分发；对应说明与构建脚本保留，使用模板时需提供有效原件或按脚本构建。不包含 dontology 私有源码或任何模型凭据。
 
 dontology CLI 默认从当前用户 DSH profile 的 `node_modules/dontology/bin/dontology.mjs` 定位，Node 使用宿主 `process.execPath`；自定义部署可通过 `DSH_ONTOLOGY_CLI` 指定 CLI 路径。没有 dontology 时不要使用本体技能执行任务。
 

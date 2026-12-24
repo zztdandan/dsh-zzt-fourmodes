@@ -1,4 +1,5 @@
 import { deniedTool, MODES } from './policy-v2.js';
+import { existsSync } from 'node:fs';
 
 export const name = 'four-mode-boundary';
 export const inject = ['tools', 'systemPrompt'];
@@ -24,7 +25,7 @@ export function apply(ctx, config) {
     : undefined);
   ctx.on('tools/change', sync);
   sync();
-  if (mode === 'ontology' && config.ontologyCli) {
+  if (mode === 'ontology' && config.ontologyCli && existsSync(config.ontologyCli)) {
     ctx.systemPrompt.section({
       name: 'mode:ontology-cli',
       order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
