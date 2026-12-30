@@ -1,13 +1,14 @@
 export const MODES = ['standard', 'office', 'ontology', 'platform'];
+export const PRESETS = Object.freeze({ standard: 'standard', office: 'zzt-office', ontology: 'zzt-ontology', platform: 'zzt-platform' });
 export const A2UI_SKILLS = ['a2ui', 'a2ui-analytics', 'a2ui-devops', 'a2ui-forms'];
 export const OFFICE_SKILLS = ['word', 'excel', 'pptx', 'word-form', 'pitch-deck', 'academic-paper', 'data-dashboard', 'financial-model'];
 export const SCREENSHOT_SKILLS = ['drawio-skill', 'h5-arch-diagram', 'mineru-parse', 'officecli', 'skill-creator', 'torchv-openapi'];
-export const ADMIN_SKILLS = ['dsh-doc', 'official-plugins', 'personalized-pages', 'session-retrospective', 'skillhub-cli-usage'];
+export const ADMIN_SKILLS = ['dsh-doc', 'dsh-upgrade-plugin', 'inspector-trace', 'official-plugins', 'personalized-pages', 'session-retrospective', 'skillhub-cli-usage'];
 export const KUBE_SKILLS = ['k8s-static-publish'];
 export const ONTOLOGY_SKILLS = ['dontology', 'dontology-init', 'dontology-survey', 'dontology-skeleton', 'dontology-refine', 'dontology-prototype', 'dontology-consume'];
 export const WORK_SKILLS = ['dws', 'img-gen', 'lucian-uxui', 'jev-decision'];
 export const ADMIN_TOOLS = ['plugin_manager', 'cordis_inspect', 'codex_subscription_preferences', 'preset_audit'];
-export const COMMON_TOOLS = ['a2ui_render', 'a2ui_ask', 'read', 'write', 'edit', 'apply_patch', 'read_image', 'glob', 'grep', 'web_search', 'web_fetch', 'recall', 'skill', 'ask_user_question', 'todo_write', 'present', 'bash', 'job_list', 'job_output', 'job_kill', 'subagent', 'subagent_fork', 'list_agents', 'send_message', 'wait_agent', 'list_subagent_models', 'workflow', 'create_goal', 'get_goal', 'update_goal', 'schedule_create', 'schedule_list', 'schedule_view', 'schedule_edit'];
+export const COMMON_TOOLS = ['read', 'write', 'edit', 'apply_patch', 'read_image', 'glob', 'grep', 'web_search', 'web_fetch', 'skill', 'ask_user_question', 'present', 'bash', 'job_list', 'job_output', 'job_kill', 'subagent', 'subagent_fork', 'list_agents', 'send_message', 'wait_agent', 'list_subagent_models', 'create_goal', 'get_goal', 'update_goal', 'schedule_create', 'schedule_list', 'schedule_view', 'schedule_edit'];
 
 export function excludedSkills(mode) {
   if (!MODES.includes(mode)) throw new Error(`Unknown mode: ${mode}`);

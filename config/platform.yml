@@ -1,0 +1,8 @@
+- id: tool-cordis
+  name: '@deepseek-ai/dsh-tool-cordis'
+- id: tool-plugin-manager
+  name: '@deepseek-ai/dsh-plugin-manager/tools'
+- id: four-mode-audit
+  name: 'dsh-zzt-fourmodes/audit'
+  config:
+    cwd: !!js process.cwd()

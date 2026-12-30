@@ -1,5 +1,5 @@
 import { writeFile, rename } from 'node:fs/promises';
-import { MODES, A2UI_SKILLS, COMMON_TOOLS, OFFICE_SKILLS, SCREENSHOT_SKILLS, ADMIN_SKILLS, KUBE_SKILLS, ONTOLOGY_SKILLS, deniedTool, excludedSkills } from './policy-v2.js';
+import { PRESETS, MODES, COMMON_TOOLS, OFFICE_SKILLS, SCREENSHOT_SKILLS, ADMIN_SKILLS, KUBE_SKILLS, ONTOLOGY_SKILLS, deniedTool, excludedSkills } from './policy-v2.js';
 
 export const name = 'four-mode-audit';
 export const inject = ['tools', 'skills', 'agentPresets', 'systemPrompt', 'workingDirectory'];
@@ -8,7 +8,8 @@ export async function audit(ctx, cwd) {
   const roster = await ctx.agentPresets.list();
   const modes = [];
   for (const mode of MODES) {
-    const lease = await ctx.agentPresets.acquireScope(mode);
+    const id = PRESETS[mode];
+    const lease = await ctx.agentPresets.acquireScope(id);
     try {
       const scope = lease.key;
       const tools = ctx.tools.getAll(scope).map(t => t.name).sort();
@@ -20,23 +21,22 @@ export async function audit(ctx, cwd) {
       const presetChoices = delegation?.parameters?.properties?.agent_preset?.enum ?? [];
       const fork = ctx.tools.get('subagent_fork', scope);
       const checks = [
-        { check: 'cross-preset-choices', passed: presetChoices.length === MODES.length && MODES.every(id => presetChoices.includes(id)) },
+        { check: 'cross-preset-choices', passed: presetChoices.length === MODES.length && Object.values(PRESETS).every(target => presetChoices.includes(target)) },
         { check: 'fork-keeps-parent-preset', passed: !fork?.parameters?.properties?.agent_preset },
         { check: 'cross-preset-routing-guidance', passed: prompt.sections.some(section => section.text?.includes('跨模式委派：')) },
         // Web tools are Agent-route dependent; a cold preset lease has no model route.
         ...COMMON_TOOLS.filter(name => !['web_search', 'web_fetch'].includes(name)).map(name => ({ check: `common-tool:${name}`, passed: tools.includes(name) })),
-        ...A2UI_SKILLS.map(name => ({ check: `a2ui-skill:${name}`, passed: skills.includes(name) })),
         { check: 'discovery-complete', passed: raw.complete },
         { check: 'no-forbidden-tool', passed: !tools.some(name => deniedTool(mode, name)) },
         { check: 'office-tools-boundary', passed: ['office', 'ontology'].includes(mode) === tools.includes('officecli') && ['office', 'ontology'].includes(mode) === tools.includes('officecli-create') },
         { check: 'admin-tools-boundary', passed: (mode === 'platform') === tools.includes('plugin_manager') && (mode === 'platform') === tools.includes('cordis_inspect') },
         { check: 'office-skills-boundary', passed: OFFICE_SKILLS.filter(name => raw.skills.some(skill => skill.name === name)).every(name => ['office', 'ontology'].includes(mode) === skills.includes(name)) },
-        { check: 'admin-skills-boundary', passed: ADMIN_SKILLS.every(name => (mode === 'platform') === skills.includes(name)) },
+        { check: 'admin-skills-boundary', passed: ADMIN_SKILLS.filter(name => raw.skills.some(s => s.name === name)).every(name => (mode === 'platform') === skills.includes(name)) },
         { check: 'kube-skills-boundary', passed: KUBE_SKILLS.every(name => ['office', 'platform'].includes(mode) === skills.includes(name)) },
         { check: 'office-exclusive-local-skills-boundary', passed: SCREENSHOT_SKILLS.filter(name => raw.skills.some(skill => skill.name === name)).every(name => mode === 'office' ? skills.includes(name) : !skills.includes(name)) },
-        { check: 'ontology-only-ontology', passed: mode === 'ontology' || ONTOLOGY_SKILLS.every(name => !skills.includes(name)) },
+        { check: 'ontology-only-ontology', passed: ONTOLOGY_SKILLS.every(name => skills.includes(name) === (mode === 'ontology')) },
       ];
-      modes.push({ id: mode, name: roster.find(p => p.id === mode)?.name, tools, skills, checks, presetChoices,
+      modes.push({ id, name: roster.find(p => p.id === id)?.name, tools, skills, checks, presetChoices,
         skillCatalogBasis: 'Cold provider snapshot filtered using declared mode exclusions; actual Agent catalog is tested separately.',
         dynamicWebTools: 'Require actual Agent/model route; not asserted from a cold preset lease.',
         promptSections: prompt.sections.filter(s => s.text).map(s => ({ name: s.name, characters: s.text.length })),
